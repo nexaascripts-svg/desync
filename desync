@@ -1,0 +1,134 @@
+local player = game.Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local humanoid = char:WaitForChild("Humanoid")
+local root = char:WaitForChild("HumanoidRootPart")
+
+local firstFreeze = true
+local markerPart
+local box
+local billboard
+
+-- UI
+local gui = Instance.new("ScreenGui")
+gui.ResetOnSpawn = false
+gui.Parent = player.PlayerGui
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0,260,0,150)
+frame.Position = UDim2.new(0.5,-130,0.2,0)
+frame.BackgroundColor3 = Color3.fromRGB(40,70,140)
+frame.BackgroundTransparency = 0.35
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+local stroke = Instance.new("UIStroke")
+stroke.Thickness = 3
+stroke.Parent = frame
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,0,0,30)
+title.Text = "nexa's desync"
+title.BackgroundTransparency = 1
+title.TextColor3 = Color3.new(1,1,1)
+title.Font = Enum.Font.GothamBold
+title.TextScaled = true
+title.Parent = frame
+
+-- Freeze button
+local freeze = Instance.new("TextButton")
+freeze.Size = UDim2.new(0.8,0,0,40)
+freeze.Position = UDim2.new(0.1,0,0.35,0)
+freeze.Text = "enable desync"
+freeze.BackgroundColor3 = Color3.fromRGB(50,120,220)
+freeze.TextColor3 = Color3.new(1,1,1)
+freeze.Font = Enum.Font.Gotham
+freeze.TextScaled = true
+freeze.Parent = frame
+
+-- Remove freeze button
+local remove = Instance.new("TextButton")
+remove.Size = UDim2.new(0.8,0,0,40)
+remove.Position = UDim2.new(0.1,0,0.65,0)
+remove.Text = "Remove desync"
+remove.BackgroundColor3 = Color3.fromRGB(30,90,180)
+remove.TextColor3 = Color3.new(1,1,1)
+remove.Font = Enum.Font.Gotham
+remove.TextScaled = true
+remove.Parent = frame
+
+-- function to create marker
+local function createMarker(position)
+
+    if markerPart then
+        markerPart:Destroy()
+    end
+
+    markerPart = Instance.new("Part")
+    markerPart.Anchored = true
+    markerPart.CanCollide = false
+    markerPart.Transparency = 1
+    markerPart.Size = Vector3.new(6,6,4)
+    markerPart.Position = position
+    markerPart.Parent = workspace
+
+    box = Instance.new("SelectionBox")
+    box.Adornee = markerPart
+    box.LineThickness = 0.05
+    box.Color3 = Color3.fromRGB(255,255,0)
+    box.Parent = markerPart
+
+    billboard = Instance.new("BillboardGui")
+    billboard.Size = UDim2.new(0,200,0,50)
+    billboard.StudsOffset = Vector3.new(0,4,0)
+    billboard.AlwaysOnTop = true
+    billboard.Parent = markerPart
+
+    local text = Instance.new("TextLabel")
+    text.Size = UDim2.new(1,0,1,0)
+    text.BackgroundTransparency = 1
+    text.Text = "Server Position"
+    text.TextColor3 = Color3.fromRGB(255,255,0)
+    text.Font = Enum.Font.GothamBold
+    text.TextScaled = true
+    text.Parent = billboard
+
+end
+
+freeze.MouseButton1Click:Connect(function()
+
+    local pos = root.Position
+
+    if firstFreeze then
+        firstFreeze = false
+        humanoid.Health = 0
+        task.wait(0.3)
+    end
+
+    createMarker(pos)
+
+end)
+
+remove.MouseButton1Click:Connect(function()
+
+    if markerPart then
+        markerPart:Destroy()
+        markerPart = nil
+    end
+
+end)
+
+-- update character references
+player.CharacterAdded:Connect(function(newChar)
+
+    char = newChar
+    humanoid = char:WaitForChild("Humanoid")
+    root = char:WaitForChild("HumanoidRootPart")
+
+end)
+
+-- rainbow border animation
+while true do
+    stroke.Color = Color3.fromHSV(tick()%5/5,1,1)
+    task.wait(0.05)
+end
